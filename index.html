@@ -6471,6 +6471,23 @@ body:not(.ops-mode)>footer.b19-footer::before{content:"";display:block;height:4p
 @media(min-width:961px){.b19-glass,.b19-wave-shape{display:none!important}}
 @media(max-width:360px){body:not(.ops-mode) .mobile.b19-wave [data-tab] span:last-child{font-size:10px!important}}
 @media(prefers-reduced-motion:reduce){.mobile.b19-wave [data-tab]{transition:none!important}}
+
+/* Frosted navigation: fine rim light and touch feedback. */
+@media (max-width:960px){
+ .mobile.b19-wave .b19-wave-shape{filter:none!important;overflow:visible!important}
+ .mobile.b19-wave .b19-wave-halo{filter:blur(3px);opacity:.28;stroke:#80bb9b;stroke-width:6;fill:none;stroke-linecap:round}
+ .mobile.b19-wave .b19-wave-shine{stroke:#fff;stroke-opacity:.9;stroke-width:1;fill:none;stroke-linecap:round}
+ .mobile.b19-wave .b19-wave-path{stroke:#7ca58e;stroke-opacity:.47;stroke-width:1.15;fill:none}
+ .mobile.b19-wave .b19-wave-accent{stroke:#75ad8b;stroke-opacity:.85;stroke-width:1.5;fill:none;stroke-linecap:round}
+ body:not(.ops-mode) .mobile.b19-wave [data-tab] .v18-tab-icon{border-radius:50%!important;transition:background .22s ease,box-shadow .22s ease,transform .22s ease!important}
+ body:not(.ops-mode) .mobile.b19-wave [data-tab].active .v18-tab-icon{background:radial-gradient(ellipse at center,#e1f4e3a8 0%,#e1f4e333 65%,transparent 100%)!important;filter:none!important;box-shadow:none!important}
+ body:not(.ops-mode) .mobile.b19-wave [data-tab]:active .v18-tab-icon{transform:scale(.88);background:#d4ead4aa!important;box-shadow:0 0 0 5px #d4ead42c!important}
+ @media(hover:hover) and (pointer:fine){
+  body:not(.ops-mode) .mobile.b19-wave [data-tab]:hover .v18-tab-icon{background:#e2f1e4bb!important;box-shadow:0 0 0 5px #e2f1e444!important}
+  body:not(.ops-mode) .mobile.b19-wave [data-tab]:hover{color:#176046!important}
+ }
+}
+@media(prefers-reduced-motion:reduce){.mobile.b19-wave [data-tab] .v18-tab-icon{transition:none!important}}
 </style>
 </head>
 <body>
@@ -7168,7 +7185,7 @@ window.onhashchange=()=>render();render();
 (()=>{
  const nav=document.querySelector('.mobile');if(!nav)return;
  nav.classList.add('b19-wave');
- nav.insertAdjacentHTML('afterbegin',`<div class="b19-glass" aria-hidden="true"></div><svg class="b19-wave-shape" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><path class="b19-wave-path" fill="none" stroke="#9fbcab" stroke-opacity=".75" stroke-width="1.1"/></svg>`);
+ nav.insertAdjacentHTML('afterbegin',`<div class="b19-glass" aria-hidden="true"></div><svg class="b19-wave-shape" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><path class="b19-wave-halo" fill="none"/><path class="b19-wave-path" fill="none"/><path class="b19-wave-shine" fill="none"/><path class="b19-wave-accent" fill="none"/></svg>`);
  const glass=nav.querySelector('.b19-glass'),svg=nav.querySelector('.b19-wave-shape'),path=svg.querySelector('.b19-wave-path');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let x=0, amplitude=0,width=0,height=0,frame=0,targetX=0,targetA=0;
@@ -7176,7 +7193,11 @@ window.onhashchange=()=>render();render();
    if(width<100)return;
    const w=width,b=19,a=amplitude,half=Math.min(35,w/10-2),cx=Math.max(half,Math.min(w-half,x));
    const top=`M 0 ${b} H ${cx-half} C ${cx-half*.48} ${b} ${cx-half*.53} ${b-a} ${cx} ${b-a} C ${cx+half*.53} ${b-a} ${cx+half*.48} ${b} ${cx+half} ${b} H ${w}`;
+   const crest=`M ${cx-half} ${b} C ${cx-half*.48} ${b} ${cx-half*.53} ${b-a} ${cx} ${b-a} C ${cx+half*.53} ${b-a} ${cx+half*.48} ${b} ${cx+half} ${b}`;
    path.setAttribute('d',top);glass.style.clipPath=`path('${top} V ${height} H 0 Z')`;
+   svg.querySelector('.b19-wave-shine').setAttribute('d',top);
+   svg.querySelector('.b19-wave-shine').setAttribute('transform','translate(0 1.1)');
+   for(const name of ['halo','accent']){const el=svg.querySelector('.b19-wave-'+name);el.setAttribute('d',crest);el.style.opacity=String(Math.min(1,a/16)*(name==='halo'?.28:.85));}
  }
  function sync(instant=false){
    const rect=nav.getBoundingClientRect();if(rect.width<100||rect.height<1)return;
